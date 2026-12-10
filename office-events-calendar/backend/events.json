@@ -1,0 +1,20 @@
+[
+  {
+    "title": "Workshop",
+    "type": "Workshop",
+    "date": "2026-12-20",
+    "time": "07:08",
+    "venue": "Lawazia Office",
+    "description": "",
+    "id": 1796370097533
+  },
+  {
+    "title": "Coding hackathon",
+    "type": "Hackathon",
+    "date": "2026-12-05",
+    "time": "11:00",
+    "venue": "Lawazia Office",
+    "description": "",
+    "id": 1796371144499
+  }
+]
