@@ -63,22 +63,23 @@ function AddEvent({ onAddEvent, onCancel, initialData }) {
                 </select>
 
                 <label>Event Date</label>
-                <input
-                    type="date"
-                    name="date"
-                    value={formData.date}
-                    onChange={handleChange}
-                    required
-                />
+ <input
+    type="date"
+    name="date"
+    value={formData.date}
+    onChange={handleChange}
+    required
+/>
 
                 <label>Event Time</label>
-                <input
-                    type="time"
-                    name="time"
-                    value={formData.time}
-                    onChange={handleChange}
-                    required
-                />
+  <input
+    type="time"
+    name="time"
+    value={formData.time}
+    onChange={handleChange}
+    step="60"
+    required
+/>
 
                 <label>Venue</label>
                 <input

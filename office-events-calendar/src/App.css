@@ -1,6 +1,4 @@
-/* ==============================
-   GLOBAL STYLING
-============================== */
+/*GLOBAL STYLING*/
 
 * {
     margin: 0;
@@ -21,9 +19,8 @@ textarea {
     font-family: inherit;
 }
 
-/* ==============================
-   MAIN DASHBOARD LAYOUT
-============================== */
+/* MAIN DASHBOARD LAYOUT
+*/
 
 .app-layout {
     display: flex;
@@ -31,9 +28,7 @@ textarea {
     background: #f3f3f8;
 }
 
-/* ==============================
-   SIDEBAR
-============================== */
+/* SIDEBAR */
 
 .sidebar {
     width: 220px;
@@ -136,9 +131,7 @@ textarea {
     background: #5b1dc4;
 }
 
-/* ==============================
-   EVENT CONTROLS
-============================== */
+/* EVENT CONTROLS */
 
 .event-controls {
     display: flex;
@@ -170,9 +163,7 @@ textarea {
     border-color: #7028e4;
 }
 
-/* ==============================
-   CALENDAR
-============================== */
+/* CALENDAR*/
 
 .calendar-container {
     background: white;
@@ -291,9 +282,7 @@ textarea {
     padding: 10px 0;
 }
 
-/* ==============================
-   EVENT CARDS
-============================== */
+/* EVENT CARDS*/
 
 .event-list {
     display: grid;
@@ -382,9 +371,7 @@ textarea {
     transform: scale(0.97);
 }
 
-/* ==============================
-   ADD / EDIT EVENT FORM
-============================== */
+/* ADD / EDIT EVENT FORM*/
 
 .form-container {
     background: white;
@@ -449,9 +436,7 @@ textarea {
     color: #555;
 }
 
-/* ==============================
-   RESPONSIVE DESIGN
-============================== */
+/* RESPONSIVE DESIGN */
 
 @media (max-width: 900px) {
     .sidebar {
@@ -571,4 +556,232 @@ textarea {
     background: #6c63ff;
     color: white;
 }
+.sidebar-menu a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #64748b;
+    text-decoration: none;
+}
+
+.dashboard-icon {
+    color: #6C63FF;
+}
+
+.calendar-icon {
+    color: #3B82F6;
+}
+
+.events-icon {
+    color: #22C55E;
+}
+
+/* Dashboard Event Images */
+
+.dashboard-events {
+    margin-top: 35px;
+    width: 100%;
+}
+
+.dashboard-events h2 {
+    font-size: 20px;
+    color: #25243a;
+    margin-bottom: 20px;
+}
+
+.dashboard-event-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.dashboard-event-card {
+    background: #ffffff;
+    border: 1px solid #eceaf2;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 3px 15px rgba(40, 30, 70, 0.05);
+    transition: transform 0.2s ease;
+}
+
+.dashboard-event-card:hover {
+    transform: translateY(-4px);
+}
+
+.dashboard-event-card img {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+    display: block;
+}
+
+.dashboard-event-card h3 {
+    font-size: 16px;
+    color: #25243a;
+    padding: 15px;
+    margin: 0;
+}
+
+/* Responsive layout */
+
+@media (max-width: 900px) {
+    .dashboard-event-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .dashboard-event-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* DASHBOARD SUMMARY */
+
+.dashboard-content {
+    width: 100%;
+    margin-top: 20px;
+}
+
+.dashboard-content > h2 {
+    font-size: 23px;
+    color: #25243a;
+    margin-bottom: 8px;
+}
+
+.dashboard-content > p {
+    color: #92909e;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+.dashboard-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    width: 100%;
+}
+
+.summary-card {
+    background: #ffffff;
+    padding: 24px;
+    border: 1px solid #eceaf2;
+    border-radius: 15px;
+    box-shadow: 0 3px 15px rgba(40, 30, 70, 0.05);
+    transition: transform 0.2s ease;
+}
+
+.summary-card:hover {
+    transform: translateY(-3px);
+}
+
+.summary-card h3 {
+    color: #777586;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 15px;
+}
+
+.summary-card p {
+    color: #25243a;
+    font-size: 30px;
+    font-weight: bold;
+}
+
+/* Dashboard Responsive */
+
+@media (max-width: 900px) {
+    .dashboard-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .dashboard-summary {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Full screen layout fix */
+
+#root {
+    width: 100%;
+    max-width: none;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    margin: 0;
+    min-width: 320px;
+}
+
+.app-layout {
+    width: 100%;
+    min-height: 100vh;
+    margin: 0;
+}
+
+.container {
+    flex: 1;
+    min-width: 0;
+}
+
+
+.event-card p {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.event-card p svg {
+    color: #64748b;
+    flex-shrink: 0;
+}
+
+.event-card p svg {
+    flex-shrink: 0;
+    stroke-width: 2;
+}
+
+.event-card p .calendar-icon {
+    color: #7028e4;
+}
+
+.event-card p .clock-icon {
+    color: #3B82F6;
+}
+
+.event-card p .venue-icon {
+    color: #22C55E;
+}
+
+/* DATE AND TIME PICKER */
+
+.form-container input[type="date"],
+.form-container input[type="time"] {
+    cursor: pointer;
+    color-scheme: light;
+}
+
+.form-container input[type="date"]::-webkit-calendar-picker-indicator,
+.form-container input[type="time"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 1;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
