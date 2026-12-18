@@ -1,3 +1,4 @@
+
 // Importing routing components from React Router
 import {
     BrowserRouter,
@@ -6,13 +7,15 @@ import {
     Navigate
 } from "react-router-dom";
 
-// Importing Home page component
+
+// Importing page components
 import Home from "./pages/Home";
+import EventDetails from "./pages/EventDetails";
 
 // Importing CSS file for application styling
 import "./App.css";
 
-
+import EditEvent from "./pages/EditEvent";
 // Main App component handles application routing
 function App() {
     return (
@@ -50,6 +53,17 @@ function App() {
                         element={<Home activePage="events" />}
                     />
 
+                    {/* Displays individual event details */}
+                    <Route
+                        path="/event/:id"
+                        element={<EventDetails />}
+                    />
+
+{/* Displays edit event page */}
+<Route
+    path="/event/:id/edit"
+    element={<EditEvent />}
+/>
                 </Routes>
             </div>
 

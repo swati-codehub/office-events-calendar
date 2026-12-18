@@ -1,50 +1,52 @@
 import { connectDB } from "./db.js";
 import http from "node:http";
 
+// Server port number
 const PORT = 5000;
 
+// Connect to MongoDB and access events collection
 const db = await connectDB();
 const eventsCollection = db.collection("events");
 
+// Create HTTP server to handle API requests
 const server = http.createServer(async (req, res) => {
 
-    // CORS settings
-  const allowedOrigins = [
-    "http://localhost:5173"
-];
+    // CORS settings to allow frontend requests
+    const allowedOrigins = [
+        "http://localhost:5173"
+    ];
 
-const origin = req.headers.origin;
+    const origin = req.headers.origin;
 
-if (allowedOrigins.includes(origin)) {
-    res.setHeader("Access-Control-Allow-Origin", origin);
-}
+    if (allowedOrigins.includes(origin)) {
+        res.setHeader("Access-Control-Allow-Origin", origin);
+    }
 
-res.setHeader("Vary", "Origin");
+    res.setHeader("Vary", "Origin");
 
-res.setHeader(
-    "Access-Control-Allow-Methods",
-    "GET, POST, PUT, DELETE, OPTIONS"
-);
+    res.setHeader(
+        "Access-Control-Allow-Methods",
+        "GET, POST, PUT, DELETE, OPTIONS"
+    );
 
-res.setHeader(
-    "Access-Control-Allow-Headers",
-    "Content-Type"
-);
+    res.setHeader(
+        "Access-Control-Allow-Headers",
+        "Content-Type"
+    );
 
-
-
+    // Handle preflight requests
     if (req.method === "OPTIONS") {
         res.writeHead(204);
         return res.end();
     }
 
+    // Get the requested API route
     const pathname = new URL(
         req.url,
         `http://${req.headers.host}`
     ).pathname;
 
     console.log("REQUEST:", req.method, pathname);
-
 
     // GET: Fetch all events
     if (req.method === "GET" && pathname === "/api/events") {
@@ -75,12 +77,68 @@ res.setHeader(
         }
     }
 
+    // GET: Fetch a single event by ID
+else if (
+    req.method === "GET" &&
+    pathname.startsWith("/api/events/")
+) {
+    const id = Number(pathname.split("/").pop());
 
-    // POST: Add new event
+    if (!Number.isSafeInteger(id) || id <= 0) {
+        res.writeHead(400, {
+            "Content-Type": "application/json"
+        });
+
+        return res.end(JSON.stringify({
+            success: false,
+            message: "Invalid event ID"
+        }));
+    }
+
+    try {
+        const event = await eventsCollection.findOne({
+            id: id
+        });
+
+        if (!event) {
+            res.writeHead(404, {
+                "Content-Type": "application/json"
+            });
+
+            return res.end(JSON.stringify({
+                success: false,
+                message: "Event not found"
+            }));
+        }
+
+        res.writeHead(200, {
+            "Content-Type": "application/json"
+        });
+
+        res.end(JSON.stringify({
+            success: true,
+            data: event
+        }));
+
+    } catch (error) {
+        console.error(error);
+
+        res.writeHead(500, {
+            "Content-Type": "application/json"
+        });
+
+        res.end(JSON.stringify({
+            success: false,
+            message: "Error fetching event"
+        }));
+    }
+}
+    // POST: Add a new event
     else if (req.method === "POST" && pathname === "/api/events") {
 
         let body = "";
 
+        // Collect incoming request data
         req.on("data", (chunk) => {
             body += chunk;
         });
@@ -90,7 +148,7 @@ res.setHeader(
             try {
                 let newEvent;
 
-                // JSON parsing
+                // Convert JSON request data into an object
                 try {
                     newEvent = JSON.parse(body);
                 } catch {
@@ -104,7 +162,7 @@ res.setHeader(
                     }));
                 }
 
-                // Required fields validation
+                // Validate required event fields
                 if (
                     !newEvent ||
                     typeof newEvent !== "object" ||
@@ -126,6 +184,7 @@ res.setHeader(
                     }));
                 }
 
+                // Save the new event in MongoDB
                 await eventsCollection.insertOne(newEvent);
 
                 res.writeHead(201, {
@@ -153,16 +212,16 @@ res.setHeader(
         });
     }
 
-
-    // PUT: Update existing event
+    // PUT: Update an existing event
     else if (
         req.method === "PUT" &&
         pathname.startsWith("/api/events/")
     ) {
 
+        // Extract event ID from the URL
         const id = Number(pathname.split("/").pop());
 
-        // ID validation
+        // Validate event ID
         if (!Number.isSafeInteger(id) || id <= 0) {
             res.writeHead(400, {
                 "Content-Type": "application/json"
@@ -185,7 +244,7 @@ res.setHeader(
             try {
                 let updatedData;
 
-                // JSON parsing
+                // Parse incoming JSON data
                 try {
                     updatedData = JSON.parse(body);
                 } catch {
@@ -199,7 +258,7 @@ res.setHeader(
                     }));
                 }
 
-                // Empty body validation
+                // Check that update data is not empty
                 if (
                     !updatedData ||
                     typeof updatedData !== "object" ||
@@ -216,14 +275,15 @@ res.setHeader(
                     }));
                 }
 
-                // Allowed fields validation
+                // Allow only these fields to be updated
                 const allowedFields = [
                     "title",
                     "type",
                     "date",
                     "time",
                     "venue",
-                    "description"
+                    "description",
+                    "photos"
                 ];
 
                 const invalidFields = Object.keys(updatedData).filter(
@@ -242,7 +302,7 @@ res.setHeader(
                     }));
                 }
 
-                // Required fields validation
+                // Validate required fields
                 if (
                     ("title" in updatedData &&
                         (typeof updatedData.title !== "string" ||
@@ -266,7 +326,7 @@ res.setHeader(
                     }));
                 }
 
-                // Optional fields validation
+                // Validate optional fields
                 const optionalFields = [
                     "time",
                     "venue",
@@ -284,19 +344,42 @@ res.setHeader(
                         "Content-Type": "application/json"
                     });
 
-                    return res.end(JSON.stringify({
+                    res.end(JSON.stringify({
                         success: false,
                         message: "Optional fields must be strings",
                         fields: invalidValues
                     }));
+
+                    return;
                 }
 
-                // Update event in MongoDB
+                // Validate photos
+if (
+    "photos" in updatedData &&
+    (
+        !Array.isArray(updatedData.photos) ||
+        !updatedData.photos.every(
+            photo => typeof photo === "string" &&
+            photo.startsWith("data:image/")
+        )
+    )
+) {
+    res.writeHead(400, {
+        "Content-Type": "application/json"
+    });
+
+    return res.end(JSON.stringify({
+        success: false,
+        message: "Invalid photo data"
+    }));
+}
+                // Update event data in MongoDB
                 const result = await eventsCollection.updateOne(
                     { id: id },
                     { $set: updatedData }
                 );
 
+                // Check whether the event exists
                 if (result.matchedCount === 0) {
                     res.writeHead(404, {
                         "Content-Type": "application/json"
@@ -308,6 +391,7 @@ res.setHeader(
                     }));
                 }
 
+                // Fetch the updated event
                 const updatedEvent = await eventsCollection.findOne({
                     id: id
                 });
@@ -337,16 +421,15 @@ res.setHeader(
         });
     }
 
-
-    // DELETE: Delete existing event
+    // DELETE: Delete an existing event
     else if (
         req.method === "DELETE" &&
         pathname.startsWith("/api/events/")
     ) {
 
+        // Extract and validate event ID
         const id = Number(pathname.split("/").pop());
 
-        // ID validation
         if (!Number.isSafeInteger(id) || id <= 0) {
             res.writeHead(400, {
                 "Content-Type": "application/json"
@@ -359,10 +442,12 @@ res.setHeader(
         }
 
         try {
+            // Delete event from MongoDB
             const result = await eventsCollection.deleteOne({
                 id: id
             });
 
+            // Check whether the event was deleted
             if (result.deletedCount === 0) {
                 res.writeHead(404, {
                     "Content-Type": "application/json"
@@ -397,8 +482,7 @@ res.setHeader(
         }
     }
 
-
-    // Unknown route
+    // Handle unknown API routes
     else {
         res.writeHead(404, {
             "Content-Type": "application/json"
@@ -412,7 +496,7 @@ res.setHeader(
 
 });
 
-
+// Start the backend server
 server.listen(PORT, () => {
     console.log(`Server running at http://localhost:${PORT}`);
 });

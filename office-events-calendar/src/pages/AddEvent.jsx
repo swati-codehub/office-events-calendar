@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 
 function AddEvent({ onAddEvent, onCancel, initialData }) {
@@ -8,7 +9,8 @@ function AddEvent({ onAddEvent, onCancel, initialData }) {
         date: "",
         time: "",
         venue: "",
-        description: ""
+        description: "",
+        photos: []
     };
 
     const [formData, setFormData] = useState(
@@ -16,7 +18,11 @@ function AddEvent({ onAddEvent, onCancel, initialData }) {
     );
 
     useEffect(() => {
-        setFormData(initialData || emptyForm);
+        setFormData({
+            ...emptyForm,
+            ...(initialData || {}),
+            photos: initialData?.photos || []
+        });
     }, [initialData]);
 
     function handleChange(e) {
@@ -28,10 +34,68 @@ function AddEvent({ onAddEvent, onCancel, initialData }) {
         });
     }
 
+    async function handlePhotoChange(e) {
+        const files = Array.from(e.target.files);
+
+        if (formData.photos.length + files.length > 5) {
+            alert("You can upload maximum 5 photos.");
+            e.target.value = "";
+            return;
+        }
+
+        const validFiles = files.filter(file => {
+            if (!file.type.startsWith("image/")) {
+                alert(`${file.name} is not an image.`);
+                return false;
+            }
+
+            if (file.size > 1024 * 1024) {
+                alert(`${file.name} exceeds 1 MB.`);
+                return false;
+            }
+
+            return true;
+        });
+
+        const readFile = file => new Promise((resolve, reject) => {
+            const reader = new FileReader();
+
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+
+            reader.readAsDataURL(file);
+        });
+
+        try {
+            const newPhotos = await Promise.all(
+                validFiles.map(readFile)
+            );
+
+            setFormData(prev => ({
+                ...prev,
+                photos: [...prev.photos, ...newPhotos]
+            }));
+        } catch (error) {
+            alert("Unable to read selected photos.");
+        }
+
+        e.target.value = "";
+    }
+
+    function removePhoto(index) {
+        setFormData(prev => ({
+            ...prev,
+            photos: prev.photos.filter((_, i) => i !== index)
+        }));
+    }
+
     function handleSubmit(e) {
         e.preventDefault();
         onAddEvent(formData);
-        setFormData(emptyForm);
+
+        if (!initialData) {
+            setFormData(emptyForm);
+        }
     }
 
     return (
@@ -63,23 +127,23 @@ function AddEvent({ onAddEvent, onCancel, initialData }) {
                 </select>
 
                 <label>Event Date</label>
- <input
-    type="date"
-    name="date"
-    value={formData.date}
-    onChange={handleChange}
-    required
-/>
+                <input
+                    type="date"
+                    name="date"
+                    value={formData.date}
+                    onChange={handleChange}
+                    required
+                />
 
                 <label>Event Time</label>
-  <input
-    type="time"
-    name="time"
-    value={formData.time}
-    onChange={handleChange}
-    step="60"
-    required
-/>
+                <input
+                    type="time"
+                    name="time"
+                    value={formData.time}
+                    onChange={handleChange}
+                    step="60"
+                    required
+                />
 
                 <label>Venue</label>
                 <input
@@ -99,6 +163,34 @@ function AddEvent({ onAddEvent, onCancel, initialData }) {
                     placeholder="Enter event details"
                     rows="3"
                 />
+
+                <div className="photo-upload-section">
+                    <label>Upload Event Photos</label>
+
+                    <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        onChange={handlePhotoChange}
+                    />
+
+                    <p>Maximum 5 photos, 1 MB each.</p>
+
+                    <div className="event-photo-gallery">
+                        {formData.photos.map((photo, index) => (
+                            <div className="event-photo-item" key={index}>
+                                <img src={photo} alt={`Event ${index + 1}`} />
+
+                                <button
+                                    type="button"
+                                    onClick={() => removePhoto(index)}
+                                >
+                                    Remove
+                                </button>
+                            </div>
+                        ))}
+                    </div>
+                </div>
 
                 <button type="submit">
                     {initialData ? "Update Event" : "Save Event"}

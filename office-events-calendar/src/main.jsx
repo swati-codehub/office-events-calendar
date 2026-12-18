@@ -16,7 +16,7 @@ createRoot(document.getElementById('root')).render(
   // StrictMode helps identify potential issues during development
   <StrictMode>
 
-    // App is the main component of our application
+ 
     <App />
 
   </StrictMode>,

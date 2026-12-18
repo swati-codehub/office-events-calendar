@@ -1,17 +1,22 @@
-import { useState, useEffect, useRef } from "react";
+
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import EventCard from "../components/EventCard";
 import AddEvent from "./AddEvent";
 import Calendar from "../components/Calendar";
 
-function Home({activePage}) {
-    const [events, setEvents] = useState([]);
+function Home({ activePage }) {
 
+    const navigate = useNavigate();
+
+    const [events, setEvents] = useState([]);
     const [showForm, setShowForm] = useState(false);
-    const [shareMessage, setShareMessage] = useState("");
     const [searchText, setSearchText] = useState("");
     const [filterType, setFilterType] = useState("All");
 
+    const [successMessage, setSuccessMessage] = useState("");
+    const [errorMessage, setErrorMessage] = useState("");
 
     const today = new Date();
 
@@ -22,19 +27,6 @@ function Home({activePage}) {
     ].join("-");
 
     const [selectedDate, setSelectedDate] = useState(todayString);
-    const [editingEvent, setEditingEvent] = useState(null);
-
-    const formRef = useRef(null);
-
-    // Scroll to form while editing
-    useEffect(() => {
-        if (editingEvent && formRef.current) {
-            formRef.current.scrollIntoView({
-                behavior: "smooth",
-                block: "start"
-            });
-        }
-    }, [editingEvent]);
 
     // Fetch Events
     useEffect(() => {
@@ -52,45 +44,11 @@ function Home({activePage}) {
             });
     }, []);
 
-    // Share Complete Event List on WhatsApp
-    function handleWhatsAppShare() {
-        if (events.length === 0) {
-            setShareMessage("No events available to share.");
-            return;
-        }
-
-        const sortedEvents = [...events].sort((a, b) =>
-            a.date.localeCompare(b.date)
-        );
-
-        const eventText = sortedEvents.map((event, index) => {
-            const formattedDate = new Date(
-                `${event.date}T00:00:00`
-            ).toLocaleDateString("en-IN", {
-                day: "numeric",
-                month: "long",
-                year: "numeric"
-            });
-
-            return `${index + 1}. ${event.title}
-Type: ${event.type}
-Date: ${formattedDate}
-Time: ${event.time || "Not specified"}
-Venue: ${event.venue || "Not specified"}
-Description: ${event.description || "Not specified"}`;
-        }).join("\n\n");
-
-        const message = `*OFFICE EVENTS*\n\n${eventText}`;
-
-        const whatsappURL =
-            `https://wa.me/?text=${encodeURIComponent(message)}`;
-
-        window.open(whatsappURL, "_blank", "noopener,noreferrer");
-    }
-
     // Add Event
     async function handleAddEvent(newEvent) {
         try {
+            setErrorMessage("");
+
             const response = await fetch("http://localhost:5000/api/events", {
                 method: "POST",
                 headers: {
@@ -109,7 +67,7 @@ Description: ${event.description || "Not specified"}`;
             const result = await response.json();
 
             if (!result.success) {
-                throw new Error(result.message);
+                throw new Error(result.message || "Unable to add event");
             }
 
             setEvents((previousEvents) => [
@@ -118,9 +76,27 @@ Description: ${event.description || "Not specified"}`;
             ]);
 
             setShowForm(false);
+            setSuccessMessage("Event added successfully!");
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+
+            setTimeout(() => {
+                setSuccessMessage("");
+            }, 2500);
 
         } catch (error) {
             console.error("Error adding event:", error);
+
+            setErrorMessage(
+                error.message || "Something went wrong while adding event."
+            );
+
+            setTimeout(() => {
+                setErrorMessage("");
+            }, 3000);
         }
     }
 
@@ -153,59 +129,6 @@ Description: ${event.description || "Not specified"}`;
         }
     }
 
-    // Edit Event
-    function handleEditEvent(id) {
-        const selectedEvent = events.find(
-            (event) => event.id === id
-        );
-
-        setEditingEvent(selectedEvent);
-    }
-
-    // Update Event
-    async function handleUpdateEvent(updatedData) {
-        try {
-            const eventData = { ...updatedData };
-            delete eventData._id;
-            delete eventData.id;
-
-            const response = await fetch(
-                `http://localhost:5000/api/events/${editingEvent.id}`,
-                {
-                    method: "PUT",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify(eventData)
-                }
-            );
-
-            const result = await response.json();
-
-            if (!response.ok || !result.success) {
-                throw new Error(
-                    result.message || "Event could not be updated"
-                );
-            }
-
-            const updatedEvent = result.data;
-
-            setEvents((previousEvents) =>
-                previousEvents.map((event) =>
-                    event.id === editingEvent.id
-                        ? updatedEvent
-                        : event
-                )
-            );
-
-            setEditingEvent(null);
-            setShowForm(false);
-
-        } catch (error) {
-            console.error("Error updating event:", error);
-        }
-    }
-
     // Selected Date Events
     const selectedDateEvents = events.filter(
         (event) => event.date === selectedDate
@@ -233,29 +156,44 @@ Description: ${event.description || "Not specified"}`;
         .filter((event) => event.date < todayString)
         .sort((a, b) => b.date.localeCompare(a.date));
 
+    // Get image according to event type
+    function getEventImage(event) {
+        if (event.type === "Workshop") {
+            return "/images/technology.jpg";
+        }
 
-        // Get image according to event type
-function getEventImage(event) {
-    if (event.type === "Workshop") {
-        return "/images/technology.jpg";
+        if (event.type === "College Visit") {
+            return "/images/meeting.jpg";
+        }
+
+        if (event.type === "Hackathon") {
+            return "/images/hackathon.jpg";
+        }
+
+        return "/images/workshop.jpg";
     }
 
-    if (event.type === "College Visit") {
-        return "/images/meeting.jpg";
-    }
-
-    if (event.type === "Hackathon") {
-        return "/images/hackathon.jpg";
-    }
-
-    return "/images/workshop.jpg";
-}
     return (
         <div className="app-layout">
 
             <Navbar />
 
             <main className="container">
+
+                {/* Toast Notification */}
+                {successMessage && (
+                    <div className="toast-notification success-toast">
+                        <span>✓</span>
+                        {successMessage}
+                    </div>
+                )}
+
+                {errorMessage && (
+                    <div className="toast-notification error-toast">
+                        <span>!</span>
+                        {errorMessage}
+                    </div>
+                )}
 
                 {/* Page Heading */}
                 <div className="page-heading">
@@ -273,48 +211,25 @@ function getEventImage(event) {
                         </p>
                     </div>
 
-                    {/* Heading Buttons */}
                     <div className="heading-buttons">
 
                         <button
-                            className="whatsapp-share-btn"
-                            onClick={handleWhatsAppShare}
-                        >
-                            Share on WhatsApp
-                        </button>
-
-                        <button
                             className="add-btn"
-                            onClick={() => {
-                                setEditingEvent(null);
-                                setShowForm(true);
-                            }}
+                            onClick={() => setShowForm(true)}
                         >
                             + Add Event
                         </button>
 
                     </div>
 
-                    {shareMessage && <p>{shareMessage}</p>}
-
                 </div>
 
-                {/* Add and Edit Form */}
-                {(showForm || editingEvent) && (
-                    <div ref={formRef}>
-                        <AddEvent
-                            onAddEvent={
-                                editingEvent
-                                    ? handleUpdateEvent
-                                    : handleAddEvent
-                            }
-                            initialData={editingEvent}
-                            onCancel={() => {
-                                setShowForm(false);
-                                setEditingEvent(null);
-                            }}
-                        />
-                    </div>
+                {/* Add Event Form */}
+                {showForm && (
+                    <AddEvent
+                        onAddEvent={handleAddEvent}
+                        onCancel={() => setShowForm(false)}
+                    />
                 )}
 
                 {/* Dashboard Page */}
@@ -341,34 +256,35 @@ function getEventImage(event) {
                                 <p>{completedEvents.length}</p>
                             </div>
 
-
-
                         </div>
-
-
 
                         <div className="dashboard-events">
 
-    <h2>Upcoming Events</h2>
+                            <h2>Upcoming Events</h2>
 
-    <div className="dashboard-event-grid">
+                            <div className="dashboard-event-grid">
 
-        {upcomingEvents.slice(0, 3).map((event) => (
-            <div className="dashboard-event-card" key={event.id || event._id}>
+                                {upcomingEvents.slice(0, 3).map((event) => (
+                                    <div
+                                        className="dashboard-event-card"
+                                        key={event.id || event._id}
+                                        onClick={() => navigate(`/event/${event.id}`)}
+                                        style={{ cursor: "pointer" }}
+                                    >
 
-                <img
-                    src={getEventImage(event)}
-                    alt={event.title}
-                />
+                                        <img
+                                            src={getEventImage(event)}
+                                            alt={event.title}
+                                        />
 
-                <h3>{event.title}</h3>
+                                        <h3>{event.title}</h3>
 
-            </div>
-        ))}
+                                    </div>
+                                ))}
 
-    </div>
+                            </div>
 
-</div>
+                        </div>
 
                     </div>
                 )}
@@ -394,7 +310,7 @@ function getEventImage(event) {
                                         <EventCard
                                             key={event.id}
                                             {...event}
-                                            onEdit={handleEditEvent}
+                                            onEdit={(id) => navigate(`/event/${id}/edit`)}
                                             onDelete={handleDeleteEvent}
                                             isCompleted={
                                                 event.date < todayString
@@ -416,7 +332,6 @@ function getEventImage(event) {
                 {activePage === "events" && (
                     <div className="events-page">
 
-                        {/* Search and Filter */}
                         <div className="event-controls">
 
                             <input
@@ -456,7 +371,7 @@ function getEventImage(event) {
                                         <EventCard
                                             key={event.id}
                                             {...event}
-                                            onEdit={handleEditEvent}
+                                            onEdit={(id) => navigate(`/event/${id}/edit`)}
                                             onDelete={handleDeleteEvent}
                                             isCompleted={false}
                                             showImage={true}
@@ -482,7 +397,7 @@ function getEventImage(event) {
                                         <EventCard
                                             key={event.id}
                                             {...event}
-                                            onEdit={handleEditEvent}
+                                            onEdit={(id) => navigate(`/event/${id}/edit`)}
                                             onDelete={handleDeleteEvent}
                                             isCompleted={true}
                                         />
