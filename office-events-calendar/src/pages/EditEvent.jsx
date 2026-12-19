@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 
+
 function EditEvent() {
     const { id } = useParams();
     const navigate = useNavigate();
@@ -144,8 +145,8 @@ function EditEvent() {
                 throw new Error(result.message || "Event update failed");
             }
 
-            setSaving(false);
             setSuccessMessage("Event updated successfully!");
+            setSaving(false);
 
             setTimeout(() => {
                 navigate("/events");
@@ -159,15 +160,24 @@ function EditEvent() {
     }
 
     if (loading) {
-        return <h2>Loading event...</h2>;
+        return (
+            <div className="app-layout">
+                <Navbar activePage="events" />
+                <main className="container">
+                    <h2>Loading event...</h2>
+                </main>
+            </div>
+        );
     }
 
     return (
         <div className="app-layout">
+
             <Navbar activePage="events" />
 
-            <main className="container">
+            <main className="container edit-event-page">
 
+                {/* Page Heading */}
                 <div className="page-heading">
                     <div>
                         <h1>Edit Event</h1>
@@ -190,127 +200,142 @@ function EditEvent() {
                     </div>
                 )}
 
-                <div className="form-container">
-                    <h2>Edit Event Details</h2>
+                {/* Form and Slider Layout */}
+                <div className="edit-event-layout">
 
-                    <form onSubmit={handleSubmit}>
+                    {/* Left Side - Edit Form */}
+                    <div className="edit-event-form-panel">
 
-                        <label>Event Name</label>
-                        <input
-                            type="text"
-                            name="title"
-                            value={formData.title}
-                            onChange={handleChange}
-                            required
-                            disabled={saving}
-                        />
+                        <div className="form-container">
+                            <h2>Edit Event Details</h2>
 
-                        <label>Event Type</label>
-                        <select
-                            name="type"
-                            value={formData.type}
-                            onChange={handleChange}
-                            disabled={saving}
-                        >
-                            <option>Workshop</option>
-                            <option>College Visit</option>
-                            <option>Hackathon</option>
-                        </select>
+                            <form onSubmit={handleSubmit}>
 
-                        <label>Event Date</label>
-                        <input
-                            type="date"
-                            name="date"
-                            value={formData.date}
-                            onChange={handleChange}
-                            required
-                            disabled={saving}
-                        />
+                                <label>Event Name</label>
+                                <input
+                                    type="text"
+                                    name="title"
+                                    value={formData.title}
+                                    onChange={handleChange}
+                                    required
+                                    disabled={saving}
+                                />
 
-                        <label>Event Time</label>
-                        <input
-                            type="time"
-                            name="time"
-                            value={formData.time}
-                            onChange={handleChange}
-                            required
-                            disabled={saving}
-                        />
+                                <label>Event Type</label>
+                                <select
+                                    name="type"
+                                    value={formData.type}
+                                    onChange={handleChange}
+                                    disabled={saving}
+                                >
+                                    <option>Workshop</option>
+                                    <option>College Visit</option>
+                                    <option>Hackathon</option>
+                                </select>
 
-                        <label>Venue</label>
-                        <input
-                            type="text"
-                            name="venue"
-                            value={formData.venue}
-                            onChange={handleChange}
-                            required
-                            disabled={saving}
-                        />
+                                <label>Event Date</label>
+                                <input
+                                    type="date"
+                                    name="date"
+                                    value={formData.date}
+                                    onChange={handleChange}
+                                    required
+                                    disabled={saving}
+                                />
 
-                        <label>Description</label>
-                        <textarea
-                            name="description"
-                            value={formData.description}
-                            onChange={handleChange}
-                            rows="3"
-                            disabled={saving}
-                        />
+                                <label>Event Time</label>
+                                <input
+                                    type="time"
+                                    name="time"
+                                    value={formData.time}
+                                    onChange={handleChange}
+                                    required
+                                    disabled={saving}
+                                />
 
-                        <div className="photo-upload-section">
-                            <label>Manage Event Photos</label>
+                                <label>Venue</label>
+                                <input
+                                    type="text"
+                                    name="venue"
+                                    value={formData.venue}
+                                    onChange={handleChange}
+                                    required
+                                    disabled={saving}
+                                />
 
-                            <input
-                                type="file"
-                                accept="image/*"
-                                multiple
-                                onChange={handlePhotoChange}
-                                disabled={saving}
-                            />
+                                <label>Description</label>
+                                <textarea
+                                    name="description"
+                                    value={formData.description}
+                                    onChange={handleChange}
+                                    rows="3"
+                                    disabled={saving}
+                                />
 
-                            <p>Maximum 5 photos, 1 MB each.</p>
+                                {/* Photo Upload */}
+                                <div className="photo-upload-section">
+                                    <label>Manage Event Photos</label>
 
-                            <div className="event-photo-gallery">
-                                {formData.photos.length > 0 ? (
-                                    formData.photos.map((photo, index) => (
-                                        <div
-                                            className="event-photo-item"
-                                            key={index}
-                                        >
-                                            <img
-                                                src={photo}
-                                                alt={`Event ${index + 1}`}
-                                            />
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        multiple
+                                        onChange={handlePhotoChange}
+                                        disabled={saving}
+                                    />
 
-                                            <button
-                                                type="button"
-                                                className="remove-photo-btn"
-                                                onClick={() => removePhoto(index)}
-                                                disabled={saving}
-                                            >
-                                                Remove
-                                            </button>
-                                        </div>
-                                    ))
-                                ) : (
-                                    <p>No photos added yet.</p>
-                                )}
-                            </div>
+                                    <p>Maximum 5 photos, 1 MB each.</p>
+
+                                    <div className="event-photo-gallery">
+                                        {formData.photos.length > 0 ? (
+                                            formData.photos.map((photo, index) => (
+                                                <div
+                                                    className="event-photo-item"
+                                                    key={index}
+                                                >
+                                                    <img
+                                                        src={photo}
+                                                        alt={`Event ${index + 1}`}
+                                                    />
+
+                                                    <button
+                                                        type="button"
+                                                        className="remove-photo-btn"
+                                                        onClick={() => removePhoto(index)}
+                                                        disabled={saving}
+                                                    >
+                                                        Remove
+                                                    </button>
+                                                </div>
+                                            ))
+                                        ) : (
+                                            <p>No photos added yet.</p>
+                                        )}
+                                    </div>
+                                </div>
+
+                                <div className="edit-form-buttons">
+                                    <button type="submit" disabled={saving}>
+                                        {saving ? "Updating..." : "Update Event"}
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => navigate("/events")}
+                                        disabled={saving}
+                                    >
+                                        Cancel
+                                    </button>
+                                </div>
+
+                            </form>
                         </div>
 
-                        <button type="submit" disabled={saving}>
-                            {saving ? "Updating..." : "Update Event"}
-                        </button>
+                    </div>
 
-                        <button
-                            type="button"
-                            onClick={() => navigate("/events")}
-                            disabled={saving}
-                        >
-                            Cancel
-                        </button>
-
-                    </form>
+                   
                 </div>
+
             </main>
         </div>
     );

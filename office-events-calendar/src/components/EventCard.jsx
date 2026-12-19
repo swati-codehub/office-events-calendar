@@ -21,18 +21,26 @@ function formatTime(time) {
 }
 
 
-// Shares only event link through WhatsApp
+// Shares event details through WhatsApp
+
 function shareEventOnWhatsApp(event) {
 
     const eventURL = `${window.location.origin}/event/${event.id}`;
 
-    const whatsappURL = `https://wa.me/?text=${encodeURIComponent(eventURL)}`;
+    const message = `${event.title}
+Date: ${event.date}
+
+${eventURL}`;
+
+    const whatsappURL =
+        `https://wa.me/?text=${encodeURIComponent(message)}`;
 
     window.open(whatsappURL, "_blank", "noopener,noreferrer");
 }
 
 
-// EventCard component
+
+// EventCard Component
 function EventCard({
     id,
     title,
@@ -94,27 +102,39 @@ function EventCard({
 
             <div className="event-actions">
 
-                {/* Share event link on WhatsApp */}
-                <button onClick={(e) => {
-                    e.stopPropagation();
-                    shareEventOnWhatsApp({ id });
-                }}>
+                {/* Share event on WhatsApp */}
+                <button
+                    onClick={(e) => {
+                        e.stopPropagation();
+
+                        shareEventOnWhatsApp({
+                            id,
+                            title,
+                            date,
+                            venue
+                        });
+                    }}
+                >
                     Share on WhatsApp
                 </button>
 
                 {/* Edit event */}
-                <button onClick={(e) => {
-                    e.stopPropagation();
-                    onEdit(id);
-                }}>
+                <button
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        onEdit(id);
+                    }}
+                >
                     Edit
                 </button>
 
                 {/* Delete event */}
-                <button onClick={(e) => {
-                    e.stopPropagation();
-                    onDelete(id);
-                }}>
+                <button
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        onDelete(id);
+                    }}
+                >
                     Delete
                 </button>
 
